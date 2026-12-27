@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!129 &1
+PlayerSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 28
+  companyName: Dust Hunters
+  productName: Dust Hunters
+  m_ActiveColorSpace: 1
+  m_MTRendering: 1
+  bundleVersion: 0.1.0
+  AndroidBundleVersionCode: 1
+  AndroidMinSdkVersion: 32
+  AndroidTargetSdkVersion: 34
+  AndroidTargetArchitectures: 2
+  applicationIdentifier:
+    Android: com.lelongg.dusthunters
+  scriptingBackend:
+    Android: 1
+  m_StereoRenderingPath: 1
+  activeInputHandler: 1

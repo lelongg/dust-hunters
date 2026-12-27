@@ -1,0 +1,23 @@
+{
+    "name": "DustHunters.Simulator",
+    "rootNamespace": "DustHunters.Simulator",
+    "references": [
+        "DustHunters.Core",
+        "DustHunters.Runtime",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [
+        "Editor",
+        "LinuxStandalone64",
+        "macOSStandalone",
+        "WindowsStandalone64"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
