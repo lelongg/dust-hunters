@@ -1,0 +1,50 @@
+name: Promote or roll back
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: Destination channel
+        type: choice
+        options: [BETA, RC, production]
+        required: true
+      build_id:
+        description: Meta build ID, listed in the release of the build
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: meta-channels
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    runs-on: ubuntu-24.04
+    environment: ${{ inputs.channel == 'production' && 'production' || 'release' }}
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BUILD_ID: ${{ inputs.build_id }}
+      CHANNEL: ${{ inputs.channel == 'production' && 'store' || inputs.channel }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Find the build record
+        run: python3 tools/ci/find_build.py --build-id "$BUILD_ID" --channel "$CHANNEL"
+      - name: Install the Meta tool
+        env:
+          EXPECTED: ${{ vars.OVR_PLATFORM_UTIL_SHA256 }}
+        run: tools/ci/install_meta_tool.sh "$RUNNER_TEMP/ovr-platform-util"
+      - name: Set the channel
+        env:
+          META_APP_ID: ${{ secrets.META_APP_ID }}
+          META_APP_TOKEN: ${{ secrets.META_APP_TOKEN }}
+          META_AGE_GROUP: ${{ vars.META_AGE_GROUP }}
+        run: |
+          python3 tools/ci/meta_store.py --tool "$RUNNER_TEMP/ovr-platform-util" promote \
+            --channel "$CHANNEL" --build-id "$BUILD_ID"
+          echo "Meta build $BUILD_ID is now on $CHANNEL" >> "$GITHUB_STEP_SUMMARY"

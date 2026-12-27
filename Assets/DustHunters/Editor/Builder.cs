@@ -35,6 +35,7 @@ namespace DustHunters.Editor
         static void Build(string path, string version, int versionCode)
         {
             ProjectConfigurator.Apply();
+            CheckShaders();
             PlayerSettings.bundleVersion = version;
             PlayerSettings.Android.bundleVersionCode = versionCode;
             PlayerSettings.Android.useCustomKeystore = false;
@@ -58,6 +59,21 @@ namespace DustHunters.Editor
             if (report.summary.result != BuildResult.Succeeded)
                 throw new BuildFailedException("Build " + report.summary.result + " with " + report.summary.totalErrors + " errors");
             Debug.Log("Built " + path + " version " + version + " (" + versionCode + "), " + report.summary.totalSize / (1024 * 1024) + " MB");
+        }
+
+        static void CheckShaders()
+        {
+            foreach (var guid in AssetDatabase.FindAssets("t:Shader", new[] { "Assets/DustHunters" }))
+            {
+                var shader = AssetDatabase.LoadAssetAtPath<Shader>(AssetDatabase.GUIDToAssetPath(guid));
+                var material = new Material(shader);
+                for (var pass = 0; pass < material.passCount; pass++) ShaderUtil.CompilePass(material, pass, true);
+                UnityEngine.Object.DestroyImmediate(material);
+                if (!ShaderUtil.ShaderHasError(shader)) continue;
+                foreach (var message in ShaderUtil.GetShaderMessages(shader))
+                    Debug.LogError(shader.name + ":" + message.line + " " + message.message);
+                throw new BuildFailedException("Shader " + shader.name + " does not compile");
+            }
         }
 
         static Dictionary<string, string> ReadArguments(string[] arguments)

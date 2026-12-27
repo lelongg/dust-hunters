@@ -1,0 +1,103 @@
+name: Build
+
+on:
+  workflow_call:
+    inputs:
+      retention-days:
+        type: number
+        default: 3
+    outputs:
+      version:
+        value: ${{ jobs.android.outputs.version }}
+      version_code:
+        value: ${{ jobs.android.outputs.version_code }}
+    secrets:
+      UNITY_LICENSE:
+        required: false
+      UNITY_SERIAL:
+        required: false
+      UNITY_EMAIL:
+        required: true
+      UNITY_PASSWORD:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ${{ fromJSON(vars.RUNNER || '"ubuntu-24.04"') }}
+    timeout-minutes: 180
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      version_code: ${{ steps.version.outputs.version_code }}
+    steps:
+      - uses: jlumbroso/free-disk-space@ceedf095f4ec1a097402bc6bd80831f2e1a6fde6
+        if: runner.environment == 'github-hosted'
+        with:
+          tool-cache: false
+          large-packages: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: version
+        run: python3 tools/ci/version.py
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            Library
+            ~/.cache/unity3d/bee
+          key: library-android-${{ hashFiles('Packages/manifest.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/**') }}
+          restore-keys: |
+            library-android-${{ hashFiles('Packages/manifest.json', 'ProjectSettings/ProjectVersion.txt') }}-
+      - uses: game-ci/unity-builder@0f5bb589bc44895b88a5ce023182e4271420cf54
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          cliVersion: v0.1.86
+          customImage: unityci/editor:ubuntu-6000.3.31f1-android-4.0.0
+          targetPlatform: Android
+          buildName: DustHunters
+          buildsPath: build
+          buildMethod: DustHunters.Editor.Builder.BuildAndroid
+          versioning: Custom
+          version: ${{ steps.version.outputs.version }}
+          androidVersionCode: ${{ steps.version.outputs.version_code }}
+          androidExportType: androidPackage
+          runAsHostUser: true
+      - run: |
+          mkdir -p package
+          cp build/Android/DustHunters.apk package/unsigned.apk
+          find build/Android -name '*symbols*.zip' -exec cp {} package/symbols.zip \;
+          test -s package/symbols.zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: unsigned
+          path: package
+          retention-days: ${{ inputs.retention-days }}
+          if-no-files-found: error
+
+  verify:
+    needs: android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: unsigned
+          path: package
+      - env:
+          VERSION: ${{ needs.android.outputs.version }}
+          VERSION_CODE: ${{ needs.android.outputs.version_code }}
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0" > /dev/null
+          python3 tools/ci/verify_apk.py package/unsigned.apk --unsigned \
+            --build-tools "$ANDROID_HOME/build-tools/35.0.0" \
+            --version "$VERSION" --version-code "$VERSION_CODE"

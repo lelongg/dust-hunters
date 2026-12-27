@@ -25,3 +25,14 @@
 *.sym.so
 dotnet/**/bin/
 dotnet/**/obj/
+/Assets/Generated/
+/Assets/Generated.meta
+/Assets/XR/
+/Assets/XR.meta
+/Assets/Oculus/
+/Assets/Oculus.meta
+/Assets/Resources/
+/Assets/Resources.meta
+/Assets/Plugins/
+/Assets/Plugins.meta
+__pycache__/
