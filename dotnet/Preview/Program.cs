@@ -6,6 +6,18 @@ using DustHunters.Core.CreatureSystem;
 using DustHunters.Core.Shapes;
 
 var output = args.Length > 0 ? args[0] : ".";
+if (args.Length > 1 && args[1] == "portraits")
+{
+    const int size = 2400;
+    foreach (var species in Bestiary.All)
+    {
+        var portrait = new Canvas(size, size);
+        portrait.Clear(new Vector3(1f, 0f, 1f));
+        portrait.Draw(CreatureShapes.Create(species.Id, 0, true), 0, 0, size, species.Id == "sporewalker" ? 0.74f : 0.66f, 0.32f, new Vector3(0f, 0.55f, 0f));
+        portrait.Save(Path.Combine(output, species.Id + ".ppm"));
+    }
+    return;
+}
 const int cell = 480;
 const int columns = 4;
 const int rows = 4;
