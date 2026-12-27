@@ -1,0 +1,28 @@
+{
+    "name": "DustHunters.Editor",
+    "rootNamespace": "DustHunters.Editor",
+    "references": [
+        "DustHunters.Core",
+        "DustHunters.Runtime",
+        "DustHunters.Meta",
+        "Oculus.VR",
+        "Oculus.VR.Editor",
+        "Unity.XR.Management",
+        "Unity.XR.Management.Editor",
+        "Unity.XR.OpenXR",
+        "Unity.XR.OpenXR.Editor",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

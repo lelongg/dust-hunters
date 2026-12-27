@@ -48,6 +48,8 @@ namespace DustHunters.Core.MarkerlessTracking
         double _lastTime = double.NegativeInfinity;
         int _lastEpoch;
         bool _tracking;
+        PlanarPose? _requestedSeed;
+        readonly object _seedGate = new object();
 
         public float LastScore { get; private set; }
         public float LastDistinctness { get; private set; }
@@ -73,6 +75,20 @@ namespace DustHunters.Core.MarkerlessTracking
             RefreshReferences();
         }
 
+        public void RequestSeed(PlanarPose pose)
+        {
+            lock (_seedGate) _requestedSeed = pose;
+        }
+
+        void ApplyRequestedSeed(CameraFrame frame)
+        {
+            lock (_seedGate)
+            {
+                if (_requestedSeed.HasValue) SeedPose(_requestedSeed.Value, frame.Time - 0.001, frame.SpaceEpoch);
+                _requestedSeed = null;
+            }
+        }
+
         public void SeedPose(PlanarPose pose, double time, int epoch)
         {
             _pose = pose;
@@ -88,6 +104,7 @@ namespace DustHunters.Core.MarkerlessTracking
         {
             sample = default;
             if (_template == null || !frame.HasSpace || !frame.Camera.IsValid) return false;
+            ApplyRequestedSeed(frame);
             frame.Image.HalfInto(_half);
             var elapsed = frame.Time - _lastTime;
             if (_tracking && (elapsed <= 0 || elapsed > MemorySeconds || frame.SpaceEpoch != _lastEpoch)) _tracking = false;

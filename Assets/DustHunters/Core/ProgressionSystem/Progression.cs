@@ -37,6 +37,9 @@ namespace DustHunters.Core.ProgressionSystem
     {
         public const int MaxHistory = 500;
 
+        public static readonly string[] AchievementIds =
+            { "first_mission", "ten_missions", "hundred_square_meters", "meticulous", "full_bestiary" };
+
         public int Experience;
         public float LifetimeArea;
         public double LifetimeSeconds;

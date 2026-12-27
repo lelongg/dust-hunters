@@ -53,5 +53,33 @@ namespace DustHunters.Core.FiducialTracking
         public double Time;
         public int SpaceEpoch;
         public bool HasSpace;
+
+        byte[] _rgba;
+        bool _encoded;
+
+        public byte[] ReserveRgba(int width, int height)
+        {
+            Image.Resize(width, height);
+            var size = width * height * 4;
+            if (_rgba == null || _rgba.Length != size) _rgba = new byte[size];
+            _encoded = true;
+            return _rgba;
+        }
+
+        public void Decode()
+        {
+            if (!_encoded) return;
+            _encoded = false;
+            var width = Image.Width;
+            var height = Image.Height;
+            var gray = Image.Data;
+            for (var y = 0; y < height; y++)
+            {
+                var source = (height - 1 - y) * width * 4;
+                var target = y * width;
+                for (var x = 0; x < width; x++, source += 4)
+                    gray[target + x] = (byte)((_rgba[source] * 77 + _rgba[source + 1] * 150 + _rgba[source + 2] * 29) >> 8);
+            }
+        }
     }
 }

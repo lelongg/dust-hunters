@@ -106,6 +106,7 @@ namespace DustHunters.Core.VacuumTracking
                 clock.Restart();
                 try
                 {
+                    frame.Decode();
                     if (_processor.Process(frame, out var sample))
                     {
                         _samples.Enqueue(sample);

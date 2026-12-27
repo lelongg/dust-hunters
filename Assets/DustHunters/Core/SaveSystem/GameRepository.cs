@@ -16,6 +16,7 @@ namespace DustHunters.Core.SaveSystem
         public float MusicVolume = 0.35f;
         public bool ShowDiagnostics;
         public bool ReducedEffects;
+        public bool Introduced;
     }
 
     public sealed class GameRepository
@@ -33,6 +34,7 @@ namespace DustHunters.Core.SaveSystem
             writer.Write(settings.MusicVolume);
             writer.Write(settings.ShowDiagnostics);
             writer.Write(settings.ReducedEffects);
+            writer.Write(settings.Introduced);
         });
 
         public GameSettings LoadSettings()
@@ -45,6 +47,7 @@ namespace DustHunters.Core.SaveSystem
                 settings.MusicVolume = reader.ReadSingle();
                 settings.ShowDiagnostics = reader.ReadBoolean();
                 settings.ReducedEffects = reader.ReadBoolean();
+                settings.Introduced = reader.ReadBoolean();
             });
             return loaded ? settings : new GameSettings();
         }

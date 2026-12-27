@@ -1,0 +1,22 @@
+{
+    "name": "DustHunters.Meta",
+    "rootNamespace": "DustHunters.Meta",
+    "references": [
+        "DustHunters.Core",
+        "DustHunters.Runtime",
+        "Oculus.VR",
+        "meta.xr.mrutilitykit"
+    ],
+    "includePlatforms": [
+        "Android",
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
